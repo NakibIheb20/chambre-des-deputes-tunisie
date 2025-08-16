@@ -1,0 +1,31 @@
+# Docker Compose simplifié - PostgreSQL seulement
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: chambre_deputes_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: chambre_des_deputes
+      POSTGRES_USER: admin_chambre
+      POSTGRES_PASSWORD: chambre_secure_2024
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init_db:/docker-entrypoint-initdb.d
+    networks:
+      - chambre_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin_chambre -d chambre_des_deputes"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  chambre_network:
+    driver: bridge
